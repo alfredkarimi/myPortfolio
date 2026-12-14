@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
-use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Service;
@@ -30,15 +28,43 @@ class PageController extends Controller
         return view('pages.home', [
             'stats' => $stats,
             'profile' => $profile,
-            'featuredProjects' => Project::query()->published()->with('category')->orderBy('sort_order')->take(6)->get(),
-            'categories' => Category::query()->orderBy('name')->get(),
-            'skills' => Skill::query()->active()->get()->groupBy('category'),
+            'featuredProjects' => Experience::query()->orderBy('sort_order')->take(2)->get(),
+            'services' => Service::query()->active()->take(3)->get(),
+        ]);
+    }
+
+    public function about(): View
+    {
+        $profile = Profile::current();
+
+        return view('pages.about', [
+            'profile' => $profile,
             'services' => Service::query()->active()->get(),
+            'testimonials' => Testimonial::query()->published()->get(),
+            'stats' => [
+                'projects' => Project::query()->published()->count(),
+                'skills' => Skill::query()->active()->count(),
+                'clients' => Testimonial::query()->published()->count(),
+                'years' => $profile->years_experience,
+            ],
+        ]);
+    }
+
+    public function skills(): View
+    {
+        return view('pages.skills', [
+            'profile' => Profile::current(),
+            'skills' => Skill::query()->active()->get()->groupBy('category'),
+        ]);
+    }
+
+    public function experience(): View
+    {
+        return view('pages.experience', [
+            'profile' => Profile::current(),
             'experiences' => Experience::query()->orderBy('sort_order')->get(),
             'educations' => Education::query()->orderBy('sort_order')->get(),
             'certifications' => Certification::query()->orderBy('sort_order')->get(),
-            'testimonials' => Testimonial::query()->published()->get(),
-            'posts' => Post::query()->published()->with(['category', 'author', 'tags'])->take(3)->get(),
         ]);
     }
 

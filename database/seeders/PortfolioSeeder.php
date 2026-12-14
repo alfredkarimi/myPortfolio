@@ -162,24 +162,21 @@ class PortfolioSeeder extends Seeder
         Project::query()->whereNotIn('slug', $keptProjectSlugs)->delete();
 
         $skills = [
-            ['Laravel', 'Backend', 'laravel', 96, 6, 1],
-            ['PHP 8', 'Backend', 'php', 95, 7, 2],
-            ['REST APIs', 'Backend', 'api', 92, 6, 3],
-            ['MySQL', 'Backend', 'database', 91, 7, 4],
-            ['PostgreSQL', 'Backend', 'database', 84, 4, 5],
-            ['Redis', 'Backend', 'cache', 86, 5, 6],
-            ['Livewire', 'Backend', 'bolt', 88, 4, 7],
-            ['HTML & CSS', 'Frontend', 'layout', 94, 7, 1],
-            ['JavaScript', 'Frontend', 'code', 90, 6, 2],
-            ['Tailwind CSS', 'Frontend', 'wind', 95, 5, 3],
-            ['Alpine.js', 'Frontend', 'spark', 90, 5, 4],
-            ['Vue.js', 'Frontend', 'vue', 82, 3, 5],
-            ['Git & GitHub', 'DevOps & Tools', 'git', 93, 7, 1],
-            ['Docker', 'DevOps & Tools', 'docker', 85, 4, 2],
-            ['Linux', 'DevOps & Tools', 'terminal', 88, 6, 3],
-            ['CI/CD', 'DevOps & Tools', 'pipeline', 83, 4, 4],
-            ['AWS', 'DevOps & Tools', 'cloud', 80, 3, 5],
+            // KNEC Diploma (ICT) foundation
+            ['Computer Applications (MS Office)', 'KNEC Diploma', 'layout', 92, 4, 1],
+            ['Programming Fundamentals (C/C++)', 'KNEC Diploma', 'code', 85, 3, 2],
+            ['Database Management (SQL/MySQL)', 'KNEC Diploma', 'database', 90, 4, 3],
+            ['Systems Analysis & Design', 'KNEC Diploma', 'layers', 86, 3, 4],
+            ['Computer Networking', 'KNEC Diploma', 'server', 82, 3, 5],
+            ['Web Design (HTML, CSS & JavaScript)', 'KNEC Diploma', 'code', 93, 4, 6],
+            ['IT Support & Hardware Maintenance', 'KNEC Diploma', 'terminal', 84, 3, 7],
+
+            // Relevant additions
+            ['Full-Stack Web Development (Laravel & PHP)', 'Web Development', 'php', 91, 4, 1],
+            ['Graphic Design (Photoshop & Illustrator)', 'Graphic Design', 'sparkles', 88, 3, 1],
         ];
+
+        $keptSkillNames = [];
 
         foreach ($skills as [$name, $category, $icon, $proficiency, $years, $order]) {
             Skill::query()->updateOrCreate(['name' => $name], [
@@ -190,7 +187,10 @@ class PortfolioSeeder extends Seeder
                 'sort_order' => $order,
                 'is_active' => true,
             ]);
+            $keptSkillNames[] = $name;
         }
+
+        Skill::query()->whereNotIn('name', $keptSkillNames)->delete();
 
         $services = [
             [

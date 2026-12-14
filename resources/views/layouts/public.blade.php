@@ -6,7 +6,15 @@
     $metaKeywords = Setting::get('seo_keywords');
     $metaImage = trim($__env->yieldContent('og_image')) ?: asset('images/og-cover.svg');
     $homeUrl = route('home');
-    $current = request()->routeIs('home') ? 'home' : (request()->routeIs('projects.*') ? 'work' : (request()->routeIs('contact.show') ? 'contact' : (request()->routeIs('resume') ? 'resume' : '')));
+    $current = match (true) {
+        request()->routeIs('home') => 'home',
+        request()->routeIs('about') => 'about',
+        request()->routeIs('skills') => 'skills',
+        request()->routeIs('experience') => 'experience',
+        request()->routeIs('contact.*') => 'contact',
+        request()->routeIs('resume') => 'resume',
+        default => '',
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -78,11 +86,10 @@
             </a>
 
             <nav class="hidden items-center gap-7 lg:flex" aria-label="Primary">
-                <a href="{{ $homeUrl }}" class="nav-link {{ $current === 'home' ? 'is-active' : '' }}">Home</a>
-                <a href="{{ $homeUrl }}#about" class="nav-link">About</a>
-                <a href="{{ $homeUrl }}#skills" class="nav-link">Skills</a>
-                <a href="{{ route('projects.index') }}" class="nav-link {{ $current === 'work' ? 'is-active' : '' }}">Work</a>
-                <a href="{{ $homeUrl }}#experience" class="nav-link">Experience</a>
+                <a href="{{ route('home') }}" class="nav-link {{ $current === 'home' ? 'is-active' : '' }}">Home</a>
+                <a href="{{ route('about') }}" class="nav-link {{ $current === 'about' ? 'is-active' : '' }}">About</a>
+                <a href="{{ route('skills') }}" class="nav-link {{ $current === 'skills' ? 'is-active' : '' }}">Skills</a>
+                <a href="{{ route('experience') }}" class="nav-link {{ $current === 'experience' ? 'is-active' : '' }}">Experience</a>
                 <a href="{{ route('contact.show') }}" class="nav-link {{ $current === 'contact' ? 'is-active' : '' }}">Contact</a>
             </nav>
 
@@ -130,11 +137,10 @@
             </div>
 
             <nav class="mt-8 flex flex-col" aria-label="Mobile">
-                <a href="{{ $homeUrl }}" class="mobile-link" @click="open = false">Home <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-                <a href="{{ $homeUrl }}#about" class="mobile-link" @click="open = false">About <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-                <a href="{{ $homeUrl }}#skills" class="mobile-link" @click="open = false">Skills <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-                <a href="{{ route('projects.index') }}" class="mobile-link" @click="open = false">Work <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-                <a href="{{ $homeUrl }}#experience" class="mobile-link" @click="open = false">Experience <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
+                <a href="{{ route('home') }}" class="mobile-link" @click="open = false">Home <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
+                <a href="{{ route('about') }}" class="mobile-link" @click="open = false">About <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
+                <a href="{{ route('skills') }}" class="mobile-link" @click="open = false">Skills <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
+                <a href="{{ route('experience') }}" class="mobile-link" @click="open = false">Experience <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
                 <a href="{{ route('contact.show') }}" class="mobile-link" @click="open = false">Contact <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
             </nav>
 
@@ -177,19 +183,19 @@
                 <div>
                     <h3 class="eyebrow">Explore</h3>
                     <ul class="mt-5 space-y-3">
-                        <li><a href="{{ $homeUrl }}#about" class="footer-link">About</a></li>
-                        <li><a href="{{ $homeUrl }}#skills" class="footer-link">Skills</a></li>
-                        <li><a href="{{ route('projects.index') }}" class="footer-link">Projects</a></li>
-                        <li><a href="{{ $homeUrl }}#experience" class="footer-link">Experience</a></li>
+                        <li><a href="{{ route('about') }}" class="footer-link">About</a></li>
+                        <li><a href="{{ route('skills') }}" class="footer-link">Skills</a></li>
+                        <li><a href="{{ route('experience') }}" class="footer-link">Experience</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h3 class="eyebrow">Services</h3>
+                    <h3 class="eyebrow">More</h3>
                     <ul class="mt-5 space-y-3">
-                        <li><a href="{{ $homeUrl }}#services" class="footer-link">Web applications</a></li>
-                        <li><a href="{{ $homeUrl }}#services" class="footer-link">E-commerce</a></li>
-                        <li><a href="{{ $homeUrl }}#services" class="footer-link">Performance</a></li>
+                        <li><a href="{{ route('resume') }}" class="footer-link">Résumé</a></li>
+                        <li><a href="{{ route('contact.show') }}" class="footer-link">Contact</a></li>
+                        <li><a href="{{ route('blog.index') }}" class="footer-link">Journal</a></li>
+                        <li><a href="{{ route('home') }}" class="footer-link">Home</a></li>
                     </ul>
                 </div>
 

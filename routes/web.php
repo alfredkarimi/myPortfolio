@@ -25,6 +25,9 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/skills', [PageController::class, 'skills'])->name('skills');
+Route::get('/experience', [PageController::class, 'experience'])->name('experience');
 Route::get('/resume', [PageController::class, 'resume'])->name('resume');
 
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
