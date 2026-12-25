@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', ($post->seo_title ?: $post->title).' — '.$profile->name)
-@section('description', $post->seo_description ?: $post->excerpt)
+@section('description', $post->seo_description ?: $post->excerpt ?: '')
 @section('og_image', $post->imageUrl() ?? asset('images/og-cover.svg'))
 
 @push('head')

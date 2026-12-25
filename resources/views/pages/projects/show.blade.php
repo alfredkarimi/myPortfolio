@@ -142,10 +142,12 @@
         </div>
 
         <aside class="space-y-6">
-            <div class="card p-7" data-reveal="right">
-                <h2 class="font-display text-base font-bold">Technology</h2>
-                <x-tech-tags :items="$project->techList()" class="mt-4" />
-            </div>
+            @if(count($project->techList()))
+                <div class="card p-7" data-reveal="right">
+                    <h2 class="font-display text-base font-bold">Technology</h2>
+                    <x-tech-tags :items="$project->techList()" class="mt-4" />
+                </div>
+            @endif
 
             <div class="card p-7" data-reveal="right">
                 <h2 class="font-display text-base font-bold">Have a similar project?</h2>

@@ -18,7 +18,7 @@ class ProjectController extends ResourceController
 
     protected string $singular = 'Project';
 
-    protected array $searchable = ['title', 'client', 'technologies'];
+    protected array $searchable = ['title', 'client'];
 
     protected array $with = ['category'];
 
@@ -50,7 +50,7 @@ class ProjectController extends ResourceController
             ['name' => 'problem', 'label' => 'The problem', 'type' => 'textarea', 'col' => 6, 'rows' => 4],
             ['name' => 'solution', 'label' => 'The solution', 'type' => 'textarea', 'col' => 6, 'rows' => 4],
             ['name' => 'features', 'label' => 'Key features', 'type' => 'textarea', 'help' => 'One feature per line.', 'col' => 12, 'rows' => 5],
-            ['name' => 'technologies', 'label' => 'Technologies', 'type' => 'text', 'help' => 'Comma separated.', 'col' => 12],
+            ['name' => 'technologies', 'label' => 'Technologies / languages used', 'type' => 'text', 'help' => 'Optional. Comma separated (add only when you want to show them).', 'col' => 12],
             ['name' => 'image', 'label' => 'Cover image', 'type' => 'file', 'rules' => ['nullable', 'image', 'max:4096'], 'col' => 6],
             ['name' => 'gallery', 'label' => 'Add gallery images', 'type' => 'files', 'rules' => ['nullable', 'array'], 'col' => 6],
             ['name' => 'client', 'label' => 'Client', 'type' => 'text', 'col' => 6],

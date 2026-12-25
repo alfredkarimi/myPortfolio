@@ -1,7 +1,13 @@
 @props(['items' => [], 'limit' => null])
 
-<div {{ $attributes->merge(['class' => 'tech-tags']) }}>
-    @foreach(collect($items)->take($limit ?? count($items)) as $tag)
-        <span class="tech-tag">{{ $tag }}</span>
-    @endforeach
-</div>
+@php
+    $tags = collect($items)->take($limit ?? count($items));
+@endphp
+
+@if($tags->isNotEmpty())
+    <div {{ $attributes->merge(['class' => 'tech-tags']) }}>
+        @foreach($tags as $tag)
+            <span class="tech-tag">{{ $tag }}</span>
+        @endforeach
+    </div>
+@endif

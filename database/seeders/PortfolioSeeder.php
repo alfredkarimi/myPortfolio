@@ -17,8 +17,9 @@ use App\Models\Skill;
 use App\Models\SocialLink;
 use App\Models\Tag;
 use App\Models\Testimonial;
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PortfolioSeeder extends Seeder
 {
@@ -73,93 +74,15 @@ class PortfolioSeeder extends Seeder
             SocialLink::query()->updateOrCreate(['name' => $social['name']], $social + ['is_active' => true]);
         }
 
-        $categories = [
-            'saas' => 'SaaS',
-            'ecommerce' => 'E-Commerce',
-            'api' => 'API',
-            'management' => 'Management',
-            'security' => 'Security',
-        ];
-
-        foreach ($categories as $slug => $name) {
-            Category::query()->updateOrCreate(['slug' => $slug], ['name' => $name]);
-        }
-
-        $projects = [
-            [
-                'title' => 'ElPaso General Merchants',
-                'category' => 'ecommerce',
-                'short_description' => 'Inventory, procurement and point-of-sale suite for a growing retail distributor.',
-                'description' => 'A complete retail operations suite covering inventory, supplier procurement and point-of-sale for a distribution business with multiple branches.',
-                'problem' => 'Stock discrepancies and manual reconciliation were costing the client time and margin every week.',
-                'solution' => 'I built a branch-aware inventory engine with barcode-driven sales, automated reorder points and financial reporting, wrapped in a fast, keyboard-friendly interface for busy counters.',
-                'features' => "Multi-branch inventory\nBarcode point of sale\nAutomated purchase orders\nSupplier and customer ledgers\nDaily sales analytics",
-                'image' => 'images/project-elpason.svg',
-                'technologies' => 'Laravel, MySQL, Alpine.js, Tailwind CSS, Chart.js',
-                'client' => 'ElPaso General Merchants',
-                'completed_at' => '2025-06-20',
-                'live_url' => null,
-                'github_url' => null,
-                'is_featured' => true,
-                'sort_order' => 1,
-            ],
-            [
-                'title' => 'Safiri Rugby Event Management System',
-                'category' => 'management',
-                'short_description' => 'Tournament scheduling, team registration and live matchday operations for a rugby league.',
-                'description' => 'An end-to-end event management platform for a rugby league, covering team registration, fixture scheduling, venue allocation, match official assignments and live results.',
-                'problem' => 'Fixtures, team rosters and match results were tracked across spreadsheets and WhatsApp groups, causing scheduling clashes and slow public updates.',
-                'solution' => 'I built a role-based event engine that generates conflict-free fixtures, assigns venues and officials, records live scores and publishes standings automatically.',
-                'features' => "Team and player registration\nAutomated fixture scheduling\nVenue and official assignment\nLive score and standings updates\nMatchday reports and exports",
-                'image' => 'images/project-hostel.svg',
-                'technologies' => 'Laravel, MySQL, Livewire, Tailwind CSS, Alpine.js',
-                'client' => 'Safiri Rugby League',
-                'completed_at' => '2025-03-14',
-                'live_url' => null,
-                'github_url' => null,
-                'is_featured' => true,
-                'sort_order' => 2,
-            ],
-            [
-                'title' => 'Online Voting System for Thika TTT',
-                'category' => 'security',
-                'short_description' => 'Secure, auditable electronic voting platform for student and staff elections.',
-                'description' => 'A secure online voting platform built for Thika Technical Training Institute to run student and staff elections with verifiable, tamper-evident results.',
-                'problem' => 'Manual ballot counting was slow, prone to disputes and made it hard to guarantee one-person-one-vote for a large student body.',
-                'solution' => 'I delivered an authenticated voting flow with one-time ballot tokens, encrypted vote storage, audited admin actions and instant, verifiable result tallies.',
-                'features' => "One-person-one-vote enforcement\nOne-time ballot tokens\nEncrypted vote storage\nAudited admin actions\nInstant result tallies",
-                'image' => 'images/project-votex.svg',
-                'technologies' => 'Laravel, PostgreSQL, Livewire, Tailwind CSS, Redis',
-                'client' => 'Thika Technical Training Institute',
-                'completed_at' => '2024-11-08',
-                'live_url' => null,
-                'github_url' => null,
-                'is_featured' => true,
-                'sort_order' => 3,
-            ],
-        ];
-
-        $keptProjectSlugs = [];
-
-        foreach ($projects as $data) {
-            $category = Category::query()->where('slug', $data['category'])->first();
-            unset($data['category']);
-            $data['category_id'] = $category?->id;
-            $data['is_published'] = true;
-
-            $project = Project::query()->updateOrCreate(['slug' => str($data['title'])->slug()], $data);
-            $keptProjectSlugs[] = $project->slug;
-
-            ProjectImage::query()->where('project_id', $project->id)->delete();
-            ProjectImage::query()->create([
-                'project_id' => $project->id,
-                'path' => $data['image'],
-                'caption' => $project->title.' — primary interface',
-                'sort_order' => 1,
-            ]);
-        }
-
-        Project::query()->whereNotIn('slug', $keptProjectSlugs)->delete();
+        Schema::disableForeignKeyConstraints();
+        ProjectImage::query()->delete();
+        Project::query()->forceDelete();
+        DB::table('post_tag')->delete();
+        Post::query()->forceDelete();
+        Tag::query()->delete();
+        PostCategory::query()->delete();
+        Category::query()->delete();
+        Schema::enableForeignKeyConstraints();
 
         $skills = [
             // KNEC Diploma (ICT) foundation
@@ -199,7 +122,7 @@ class PortfolioSeeder extends Seeder
                 'description' => 'Secure, scalable Laravel applications engineered around your business logic and built to grow with you.',
                 'icon' => 'code',
                 'features' => "Discovery and architecture\nLaravel engineering\nAutomated testing\nDeployment and handover",
-                'starting_price' => 'From $2,500',
+                'starting_price' => 'From KES 150,000',
                 'sort_order' => 1,
             ],
             [
@@ -208,7 +131,7 @@ class PortfolioSeeder extends Seeder
                 'description' => 'Custom storefronts and operations platforms with payments, inventory and analytics that actually fit your business.',
                 'icon' => 'cart',
                 'features' => "Payments and checkout\nInventory and orders\nCustomer accounts\nSales reporting",
-                'starting_price' => 'From $3,000',
+                'starting_price' => 'From KES 200,000',
                 'sort_order' => 2,
             ],
             [
@@ -217,7 +140,7 @@ class PortfolioSeeder extends Seeder
                 'description' => 'Ongoing care, upgrades and monitoring so your application stays secure, current and quietly reliable.',
                 'icon' => 'shield',
                 'features' => "Security updates\nDependency upgrades\nUptime monitoring\nPriority support",
-                'starting_price' => 'From $300/mo',
+                'starting_price' => 'From KES 15,000/mo',
                 'sort_order' => 3,
             ],
             [
@@ -226,7 +149,7 @@ class PortfolioSeeder extends Seeder
                 'description' => 'Faster pages, leaner queries and stronger Core Web Vitals — measured improvements, not guesswork.',
                 'icon' => 'gauge',
                 'features' => "Performance audit\nQuery and cache tuning\nAsset optimization\nBefore/after reporting",
-                'starting_price' => 'From $900',
+                'starting_price' => 'From KES 50,000',
                 'sort_order' => 4,
             ],
         ];
@@ -362,78 +285,7 @@ class PortfolioSeeder extends Seeder
             ]);
         }
 
-        $postCategories = ['Laravel' => 'laravel', 'APIs' => 'apis', 'Performance' => 'performance'];
-
-        foreach ($postCategories as $name => $slug) {
-            PostCategory::query()->updateOrCreate(['slug' => $slug], ['name' => $name]);
-        }
-
-        $tags = ['Laravel', 'PHP', 'Architecture', 'APIs', 'Performance', 'Security', 'MySQL', 'Testing'];
-
-        foreach ($tags as $tag) {
-            Tag::query()->updateOrCreate(['slug' => str($tag)->slug()], ['name' => $tag]);
-        }
-
-        $admin = User::query()->where('email', 'admin@mugoalfred.dev')->first();
-
-        $posts = [
-            [
-                'title' => 'Designing Laravel Applications That Age Gracefully',
-                'excerpt' => 'The architectural habits that keep Laravel codebases maintainable years after launch.',
-                'content' => '<p>Most Laravel applications do not fail because of a missing feature. They fail slowly, through accumulated shortcuts that make every new change feel expensive.</p><h2>Start with boundaries, not folders</h2><p>Before reaching for patterns, define the boundaries of your domain. A clean folder structure without clear responsibilities is simply a tidier kind of chaos.</p><h2>Keep controllers thin and explicit</h2><p>Controllers should translate HTTP into intent and back again. When they start orchestrating ten steps, move that workflow into a focused service or action.</p><h2>Write tests for the behaviour that hurts</h2><p>You do not need 100% coverage. You need confidence around the paths where a mistake would cost real money, trust or sleep.</p><p>Architecture is not a one-time decision. It is a habit of leaving the codebase easier to change than you found it.</p>',
-                'image' => 'images/blog-laravel.svg',
-                'reading_time' => 6,
-                'category_slug' => 'laravel',
-                'tags' => ['Laravel', 'Architecture', 'Testing'],
-                'published_at' => '2025-11-02',
-            ],
-            [
-                'title' => 'A Practical Guide to Versioned APIs in Laravel',
-                'excerpt' => 'How to ship API changes without breaking the clients that depend on you.',
-                'content' => '<p>An API is a promise. Versioning is how you keep that promise when the world around it changes.</p><h2>Version the contract, not the code</h2><p>Route versioning is the simplest visible signal, but the real work happens in how you evolve resources and validation.</p><h2>Prefer additive change</h2><p>New fields, new endpoints and new optional parameters are gifts. Renaming and removing are negotiations.</p><h2>Document with the same care you code</h2><p>An OpenAPI specification that is generated, tested and published keeps your documentation honest.</p><p>Treat your API consumers as long-term collaborators, and your platform will earn their trust.</p>',
-                'image' => 'images/blog-api.svg',
-                'reading_time' => 5,
-                'category_slug' => 'apis',
-                'tags' => ['APIs', 'Laravel', 'Architecture'],
-                'published_at' => '2025-09-14',
-            ],
-            [
-                'title' => 'Core Web Vitals for Laravel Teams',
-                'excerpt' => 'A calm, repeatable process for making Laravel applications measurably faster.',
-                'content' => '<p>Performance work goes wrong when it starts with tools instead of measurement. Start with real-user data, then earn each optimisation.</p><h2>Find the slowest request</h2><p>Laravel Telescope and query logs reveal the usual suspects: N+1 queries, missing indexes and work that belongs in a queue.</p><h2>Cache with intention</h2><p>Cache the expensive reads, not everything. Every cache entry is a future invalidation problem.</p><h2>Ship fewer bytes</h2><p>Compress images, split bundles and remove unused CSS. Your users feel the difference before any dashboard does.</p><p>Fast is a feature. Treat it with the same discipline as correctness.</p>',
-                'image' => 'images/blog-perf.svg',
-                'reading_time' => 7,
-                'category_slug' => 'performance',
-                'tags' => ['Performance', 'Laravel', 'MySQL'],
-                'published_at' => '2025-07-08',
-            ],
-            [
-                'title' => 'Hardening a Laravel Application Without the Drama',
-                'excerpt' => 'The security foundations that every production Laravel application deserves.',
-                'content' => '<p>Security is rarely a single dramatic fix. It is a collection of small, consistent decisions made long before an incident.</p><h2>Validate at the boundary</h2><p>Every request that enters your application should be validated by a Form Request or an explicit schema.</p><h2>Authorise every sensitive action</h2><p>Authentication answers who you are. Authorisation answers whether this specific action is allowed. They are not interchangeable.</p><h2>Keep dependencies current</h2><p>A scheduled dependency update is cheaper than an emergency patch under pressure.</p><p>Calm security is boring security — and boring is exactly what you want.</p>',
-                'image' => 'images/blog-security.svg',
-                'reading_time' => 4,
-                'category_slug' => 'laravel',
-                'tags' => ['Security', 'Laravel', 'PHP'],
-                'published_at' => '2025-04-21',
-            ],
-        ];
-
-        foreach ($posts as $postData) {
-            $category = PostCategory::query()->where('slug', $postData['category_slug'])->first();
-            $tagNames = $postData['tags'];
-            unset($postData['category_slug'], $postData['tags']);
-
-            $post = Post::query()->updateOrCreate(['slug' => str($postData['title'])->slug()], $postData + [
-                'post_category_id' => $category?->id,
-                'user_id' => $admin?->id,
-                'is_published' => true,
-                'seo_title' => $postData['title'],
-                'seo_description' => $postData['excerpt'],
-            ]);
-
-            $post->tags()->sync(Tag::query()->whereIn('name', $tagNames)->pluck('id'));
-        }
+        Setting::flush();
 
         Setting::flush();
     }
