@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Résumé — '.$profile->name)
-@section('description', 'Professional résumé of '.$profile->name.' — Laravel and full-stack engineer.')
+@section('description', 'Professional résumé of '.$profile->name.' — web developer and graphic designer.')
 
 @section('content')
 <section class="section section--tight">
@@ -26,19 +26,35 @@
                         <div>
                             <h1 class="font-display text-3xl font-extrabold tracking-tight">{{ $profile->name }}</h1>
                             <p class="mt-1 text-sm text-[var(--primary)]">{{ $profile->title }}</p>
-                            <p class="mono mt-2 text-[0.62rem] uppercase tracking-[0.14em] text-[var(--muted)]">{{ $profile->location }} · {{ $profile->availability }}</p>
+                            <p class="mono mt-2 text-[0.62rem] uppercase tracking-[0.14em] text-[var(--muted)]">{{ $profile->location }}@if($profile->availability) · {{ $profile->availability }}@endif</p>
                         </div>
                     </div>
                     <div class="space-y-1 text-sm text-[var(--muted)]">
                         @if($profile->email)<p><a href="mailto:{{ $profile->email }}" class="hover:text-[var(--text)]">{{ $profile->email }}</a></p>@endif
-                        @if($profile->phone)<p>{{ $profile->phone }}</p>@endif
-                        <p>{{ $profile->location }}</p>
+                        @if($profile->phone)<p><a href="tel:{{ preg_replace('/\s+/', '', $profile->phone) }}" class="hover:text-[var(--text)]">{{ $profile->phone }}</a></p>@endif
+                        @if($profile->location)<p>{{ $profile->location }}</p>@endif
                     </div>
                 </header>
 
                 <section class="mt-8">
-                    <h2 class="eyebrow">Profile</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-[var(--muted-strong)]">{{ $profile->about }}</p>
+                    <h2 class="eyebrow">Professional Summary</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-[var(--muted-strong)]">{{ $profile->about ?: $profile->bio }}</p>
+                </section>
+
+                <section class="mt-9">
+                    <h2 class="eyebrow">Skills</h2>
+                    <div class="mt-5 grid gap-6 sm:grid-cols-2">
+                        @foreach($skills as $category => $group)
+                            <div>
+                                <h3 class="font-display text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted-strong)]">{{ $category }}</h3>
+                                <ul class="mt-3 flex flex-wrap gap-2">
+                                    @foreach($group as $skill)
+                                        <li class="tag">{{ $skill->name }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                    </div>
                 </section>
 
                 <section class="mt-9">
@@ -51,7 +67,9 @@
                                     <span class="mono text-[0.62rem] uppercase tracking-[0.12em] text-[var(--primary)]">{{ $experience->period() }}</span>
                                 </div>
                                 <p class="text-sm text-[var(--primary)]">{{ $experience->company }}@if($experience->location) · {{ $experience->location }}@endif</p>
-                                <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{{ $experience->description }}</p>
+                                @if($experience->description)
+                                    <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{{ $experience->description }}</p>
+                                @endif
                                 @if(count($experience->techList()))
                                     <p class="mono mt-2 text-[0.64rem] text-[var(--muted)]">{{ implode(' · ', $experience->techList()) }}</p>
                                 @endif
@@ -69,6 +87,9 @@
                                     <h3 class="font-display text-sm font-semibold">{{ $education->degree }}</h3>
                                     <p class="text-xs text-[var(--primary)]">{{ $education->institution }}</p>
                                     <p class="mono mt-1 text-[0.6rem] uppercase tracking-[0.12em] text-[var(--muted)]">{{ $education->period() }}</p>
+                                    @if($education->field)
+                                        <p class="mt-1 text-xs text-[var(--muted)]">{{ $education->field }}</p>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
@@ -77,31 +98,17 @@
                     <section>
                         <h2 class="eyebrow">Certifications</h2>
                         <div class="mt-5 space-y-3">
-                            @foreach($certifications as $certification)
+                            @forelse($certifications as $certification)
                                 <div>
                                     <h3 class="font-display text-sm font-semibold">{{ $certification->name }}</h3>
-                                    <p class="text-xs text-[var(--muted)]">{{ $certification->issuer }} · {{ $certification->issued_at?->format('Y') }}</p>
+                                    <p class="text-xs text-[var(--muted)]">{{ $certification->issuer }}@if($certification->issued_at) · {{ $certification->issued_at->format('Y') }}@endif</p>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="text-sm text-[var(--muted)]">Available on request.</p>
+                            @endforelse
                         </div>
                     </section>
                 </div>
-
-                <section class="mt-9">
-                    <h2 class="eyebrow">Skills</h2>
-                    <div class="mt-5 grid gap-5 sm:grid-cols-3">
-                        @foreach($skills as $category => $group)
-                            <div>
-                                <h3 class="font-display text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted-strong)]">{{ $category }}</h3>
-                                <ul class="mt-2 space-y-1.5 text-sm text-[var(--muted)]">
-                                    @foreach($group as $skill)
-                                        <li>{{ $skill->name }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
             </div>
         </div>
     </div>
